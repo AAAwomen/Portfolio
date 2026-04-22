@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Moderator's Burden | Rawlsian Ethical Audit</title>
+    <style>
+        :root {
+            --bg: #0b0f1a; --card: #161b2c; --text: #e2e8f0;
+            --accent-red: #ff4b2b; --accent-blue: #00d2ff; --accent-gold: #f9d423;
+        }
+
+        body {
+            background-color: var(--bg); color: var(--text);
+            font-family: 'Inter', sans-serif; margin: 0;
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- COVER PAGE --- */
+        #cover-page {
+            position: fixed; inset: 0; background: var(--bg);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; z-index: 200; padding: 40px;
+        }
+
+        .cover-content { max-width: 750px; animation: fadeIn 0.8s ease-out; }
+        
+        .tech-specs { 
+            background: rgba(255, 75, 43, 0.1); border: 1px solid var(--accent-red);
+            padding: 15px; border-radius: 8px; text-align: left; font-family: monospace;
+            font-size: 0.85rem; margin: 20px 0;
+        }
+
+        .cover-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; color: #fff; }
+        .framework-intro { color: var(--accent-gold); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .start-btn {
+            background: var(--accent-blue); color: #fff; padding: 18px 40px;
+            font-size: 1rem; font-weight: 800; border: none; border-radius: 4px;
+            cursor: pointer; transition: 0.3s; text-transform: uppercase; margin-top: 20px;
+        }
+        .start-btn:hover { background: #fff; color: var(--bg); }
+
+        /* --- SIMULATOR --- */
+        #main-sim {
+            display: none; width: 90%; max-width: 800px; background: var(--card);
+            border-radius: 4px; padding: 30px; border-top: 4px solid var(--accent-gold);
+        }
+
+        .header { display: flex; justify-content: space-between; margin-bottom: 15px; font-family: monospace; color: var(--accent-gold); }
+        .timer-container { width: 100%; height: 2px; background: #2d3748; margin-bottom: 20px; }
+        #timer-fill { width: 100%; height: 100%; background: var(--accent-red); }
+
+        .video-viewport { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; border: 1px solid #334155; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+
+        .button-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 25px; }
+        button.action-btn {
+            padding: 15px; border: 1px solid #4a5568; background: transparent; color: #fff;
+            font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.8rem;
+        }
+        button.action-btn:hover { background: #fff; color: #000; border-color: #fff; }
+
+        /* --- FEEDBACK SCREEN --- */
+        #feedback-screen {
+            position: fixed; inset: 0; background: var(--bg);
+            display: none; justify-content: center; align-items: center; padding: 40px; z-index: 100;
+        }
+        .audit-box { max-width: 650px; border-left: 2px solid var(--accent-gold); padding-left: 30px; }
+        .audit-label { color: var(--accent-gold); font-family: monospace; text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .audit-title { font-size: 2rem; margin-bottom: 20px; }
+        .audit-explanation { font-size: 1.1rem; line-height: 1.8; color: #cbd5e1; }
+        .audit-explanation b { color: #fff; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="cover-page">
+    <div class="cover-content">
+        <span class="framework-intro">Ethical Simulation</span>
+        <h1 class="cover-title">Make a decision</h1>
+        
+        <div class="instruction">
+             Imagine yourself as a media publisher or just a regular viewer of the video. <br> What would you do with this video?
+        </div>
+
+        <p style="text-align: left; line-height: 1.6;">
+            <strong>The Challenge:</strong><br>
+             Not all viewers have the equal opportunity to understand or verify the video. <br> <b>Consider the least advantaged</b>
+            <br><br>
+            Considering this, what step would you take?
+        </p>
+
+        <button class="start-btn" onclick="startSimulation()">See the video</button>
+    </div>
+</div>
+
+<div id="main-sim">
+    <div class="header">
+        <span>[DECIDE NOW]</span>
+        <span id="timer-countdown">30s</span>
+    </div>
+    
+    <div class="timer-container"><div id="timer-fill"></div></div>
+
+    <div class="video-viewport">
+        <video id="sim-video" muted loop playsinline>
+            <source src="videos/video.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="button-group">
+        <button class="action-btn" onclick="makeDecision('keep')">Keep it as it is</button>
+        <button class="action-btn" onclick="makeDecision('label')">Label as fake</button>
+        <button class="action-btn" onclick="makeDecision('delete')">Delete the video</button>
+    </div>
+</div>
+
+<div id="feedback-screen">
+    <div class="audit-box">
+        <span class="audit-label">Result Report</span>
+        <div id="result-title" class="audit-title"></div>
+        <p id="result-text" class="audit-explanation"></p>
+        <button style="margin-top:40px; background:var(--accent-blue); color:white; border:none; padding:12px 24px; cursor:pointer;" onclick="location.reload()">Return to Original Position</button>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 30;
+    let timerInterval;
+
+    function startSimulation() {
+        document.getElementById('cover-page').style.display = 'none';
+        document.getElementById('main-sim').style.display = 'block';
+        document.getElementById('sim-video').play();
+
+        const timerFill = document.getElementById('timer-fill');
+        timerFill.style.transition = 'width 15s linear';
+        timerFill.style.width = '0%';
+
+        const timerText = document.getElementById('timer-countdown');
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerText.innerText = timeLeft + 's';
+            if (timeLeft <= 0) { clearInterval(timerInterval); makeDecision('timeout'); }
+        }, 1000);
+    }
+
+    function makeDecision(choice) {
+        clearInterval(timerInterval);
+        document.getElementById('feedback-screen').style.display = 'flex';
+        
+        const title = document.getElementById('result-title');
+        const text = document.getElementById('result-text');
+
+        if (choice === 'delete') {
+            title.innerText = "Protecting the Least Advantaged";
+            text.innerHTML = "You chose to delete the content. This protects the <b>'uneducated'</b> user who lacks the resources to identify AI manipulation. By removing the risk of AI usage to trigger riot, you prioritized the safety of those most vulnerable to misinformation. <b>The cost:</b> If the video was real, you have silenced a victim who had no other way to reach the world.";
+        } 
+        else if (choice === 'keep') {
+            title.innerText = "The Inequality of Liberty";
+            text.innerHTML = "You prioritized <b>Liberty</b>. However, liberty is only fair if everyone has the same opportunity to use it. An uneducated user does not have the same opportunity to 'critically analyze' this AI video as a tech-savvy user does. You have exposed the most vulnerable to the highest risk of violence for the sake of an abstract principle.";
+        } 
+        else if (choice === 'label') {
+            title.innerText = "The Illusion of Equality";
+            text.innerHTML = "Labeling assumes everyone has the same <b>opportunity and education</b> to understand what this means and its possible effect. For the digitally illiterate or uneducated or simply ignorant, a label is often invisible or confusing. You followed a fair procedure, but the <b>outcome</b> might be unfair because it only helps those who are already educated enough to interpret it.";
+        }
+        else {
+            title.innerText = "Inaction as Unfairness";
+            text.innerHTML = "While you hesitated or simply ignore the condition, the digital response widened. Those with resources moved to safety; those without resources stayed in the path of a riot fueled by the video's viral spread.";
+        }
+    }
+</script>
+
+</body>
+</html>
